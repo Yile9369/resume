@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YILE DAI | Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Droid+Serif:wght@400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. 全局设置
+           ========================================= */
+        :root {
+            --hku-deep-green: #2A5C43;
+            --hku-bright-green: #8CC63F;
+            --text-black: #333333;
+            --text-grey: #666666;
+            --bg-white: #ffffff;
+            --bg-light: #f5f5f5;
+            /* 已删除原来的蓝色变量 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #ffffff;
+            color: var(--text-black);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; transition: color 0.3s; }
+        ul { list-style: none; padding: 0; margin: 0; }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: opacity, transform;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================
+           2. 导航栏 (HKU Style)
+           ========================================= */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.4s ease-in-out;
+            background: transparent;
+            color: white; /* 初始状态文字为白色 */
+        }
+
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            height: 70px;
+            color: var(--hku-deep-green); /* 滚动后文字变为深绿色 */
+        }
+
+        .nav-brand {
+            font-family: 'Droid Serif', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .nav-brand small {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        /* Desktop Navigation Links */
+        .desktop-nav-links { display: none; gap: 25px; }
+        @media (min-width: 901px) { .desktop-nav-links { display: flex; } }
+
+        .desktop-nav-links a {
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+            padding-bottom: 5px;
+            color: inherit; /* 颜色继承父元素 */
+            transition: color 0.4s;
+        }
+
+        .desktop-nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px;
+            background: var(--hku-bright-green); transition: width 0.3s;
+        }
+        .desktop-nav-links a:hover::after { width: 100%; }
+
+        /* 导航右侧工具栏 */
+        .nav-tools { display: flex; align-items: center; gap: 20px; font-size: 1rem; }
+
+        /* 语言切换 (修改部分：颜色逻辑) */
+        .lang-switch-container {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1rem;
+            color: inherit; /* 关键：继承nav颜色，不再强制蓝色 */
+        }
+
+        /* 仅在顶部透明背景时加一点阴影，保证白色文字在浅色图上也能看清 */
+        nav:not(.scrolled) .lang-switch-container {
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .lang-option-btn {
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+
+        .lang-option-btn:hover {
+            color: var(--hku-bright-green);
+        }
+
+        .lang-divider {
+            margin: 0 5px;
+            opacity: 0.7;
+        }
+
+        .menu-btn { font-size: 1.8rem; cursor: pointer; transition: color 0.3s; }
+        .menu-btn:hover { color: var(--hku-bright-green); }
+
+        /* =========================================
+           3. 封面区域 (Hero)
+           ========================================= */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .hero-slider-box {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+        }
+
+        #hero-slider {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #hero-slider .slide { min-width: 100%; height: 100%; flex: 0 0 100%; }
+        #hero-slider img {
+            width: 100%; height: 100%; object-fit: cover;
+            animation: zoomEffect 20s infinite alternate;
+        }
+        @keyframes zoomEffect { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+
+        .hero-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%);
+            z-index: 1; pointer-events: none;
+        }
+        .hero-content-layer { position: relative; z-index: 2; width: 100%; padding-top: 60px; }
+
+        .hero h1 {
+            font-family: 'Droid Serif', serif;
+            font-size: 5.5rem; margin: 0; letter-spacing: 4px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-bottom: 3px solid var(--hku-bright-green);
+            padding-bottom: 25px; display: inline-block;
+        }
+        .hero-info {
+            margin-top: 30px; font-size: 1.4rem; font-weight: 300; letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8); text-transform: uppercase;
+        }
+
+        .scroll-down {
+            position: absolute; bottom: 40px; font-size: 2.5rem;
+            animation: bounce 2s infinite; cursor: pointer; color: white; z-index: 10; opacity: 0.8;
+        }
+        .scroll-down:hover { opacity: 1; }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-15px);} 60% {transform: translateY(-7px);}
+        }
+
+        /* =========================================
+           4. 全屏导航覆盖层
+           ========================================= */
+        .nav-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--hku-deep-green); z-index: 2000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease-in-out;
+        }
+        .nav-overlay.active { opacity: 1; pointer-events: all; }
+        .overlay-close { position: absolute; top: 30px; right: 40px; font-size: 3rem; color: white; cursor: pointer; }
+        .overlay-links { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+        .overlay-links a { font-family: 'Droid Serif', serif; font-size: 2.5rem; color: white; font-weight: 700; transition: color 0.3s; }
+        .overlay-links a:hover { color: var(--hku-bright-green); }
+
+        /* =========================================
+           5. 卡片区域 (GRID LAYOUT)
+           ========================================= */
+        .cards-section {
+            padding: 80px 0;
+            background: var(--bg-light);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section-title-bar {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 0 40px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .section-title-bar h2 {
+            font-family: 'Droid Serif', serif;
+            font-size: 2.2rem;
+            color: var(--hku-deep-green);
+            margin: 0;
+            position: relative;
+            padding-left: 15px;
+        }
+        .section-title-bar h2::before {
+            content: ''; position: absolute; left: 0; top: 10%; height: 80%; width: 4px; background: var(--hku-bright-green);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .card-item {
+            background: white;
+            border-radius: 2px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+            background: #f0f0f0;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card-item:hover .card-image img {
+            transform: scale(1.08);
+        }
+
+        .card-title {
+            padding: 25px 20px;
+            flex-grow: 1;
+            border-bottom: 3px solid transparent;
+            transition: border-color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-item:hover .card-title {
+            border-bottom-color: var(--hku-bright-green);
+        }
+
+        .card-title h3 {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1.1rem;
+            color: #333;
+            margin: 0;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        /* =========================================
+           6. 模态框
+           ========================================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+            z-index: 3000; display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            background: white; max-width: 1000px; width: 90%; max-height: 85vh;
+            overflow-y: auto; position: relative;
+            transform: translateY(30px); transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex; flex-direction: row; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        .modal-close {
+            position: absolute; top: 20px; right: 20px; font-size: 2rem; color: #333;
+            cursor: pointer; z-index: 20; background: rgba(255,255,255,0.8);
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+        }
+
+        .modal-close:hover { background: var(--hku-deep-green); color: white; }
+
+        .modal-visual {
+            flex: 1.3; background: #000; display: flex; align-items: center; justify-content: center;
+            position: relative; min-height: 400px;
+        }
+
+        .modal-visual .slider-container {
+            display: flex; width: 100%; height: 100%; overflow-x: auto;
+            scroll-snap-type: x mandatory; scrollbar-width: none;
+        }
+
+        .modal-visual .modal-slide {
+            flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .modal-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .modal-dots {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px;
+        }
+
+        .modal-dot {
+            width: 8px; height: 8px; background: rgba(255,255,255,0.4); border-radius: 50%;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .modal-dot.active { background: white; transform: scale(1.3); }
+
+        .modal-body {
+            flex: 0.9; padding: 50px 40px; display: flex; flex-direction: column; overflow-y: auto;
+        }
+
+        .modal-tag {
+            font-size: 0.8rem; font-weight: 700; color: var(--hku-deep-green);
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 15px;
+            border: 1px solid var(--hku-deep-green); display: inline-block;
+            padding: 4px 10px; align-self: flex-start;
+        }
+
+        .modal-headline {
+            font-family: 'Droid Serif', serif; font-size: 1.8rem;
+            color: var(--text-black); margin-bottom: 15px; line-height: 1.3;
+        }
+
+        .modal-sub {
+            font-size: 0.95rem; color: var(--text-grey); margin-bottom: 25px;
+            padding-bottom: 20px; border-bottom: 1px solid #eee;
+            font-weight: 600; font-style: italic;
+        }
+
+        .modal-list { padding-left: 20px; font-size: 1rem; line-height: 1.8; color: #444; }
+        .modal-list li { margin-bottom: 10px; list-style: square; }
+        .modal-list li::marker { color: var(--hku-bright-green); }
+
+        /* =========================================
+           7. 页脚
+           ========================================= */
+        .site-footer {
+            position: relative;
+            background: var(--hku-deep-green);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+        .footer-content { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+        .footer-content h2 {
+            font-family: 'Droid Serif', serif; font-size: 2.5rem; margin-bottom: 30px; color: #ddd;
+        }
+        .footer-divider { width: 50px; height: 3px; background: var(--hku-bright-green); margin: 0 auto 30px; }
+        .footer-contact { font-size: 1.1rem; color: #eee; line-height: 2; }
+        .footer-contact a { color: white; border-bottom: 1px dotted #aaa; padding-bottom: 2px;}
+        .footer-contact a:hover { color: var(--hku-bright-green); border-bottom-color: var(--hku-bright-green); }
+
+        /* =========================================
+           8. 响应式调整
+           ========================================= */
+        @media (max-width: 900px) {
+            .hero h1 { font-size: 3.5rem; }
+            .hero-info { font-size: 1.1rem; }
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal-content { flex-direction: column; }
+            .modal-visual { height: 300px; min-height: 300px; flex: none; }
+        }
+
+        @media (max-width: 600px) {
+            nav { padding: 0 20px; }
+            .hero h1 { font-size: 2.5rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .section-title-bar { padding: 0 20px; }
+            .cards-grid { padding: 0 20px; }
+            .desktop-nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="main-nav">
+        <div class="nav-brand">
+            <span id="nav-brand-main">YILE DAI</span>
+            <small id="nav-brand-sub">Portfolio | HKUST</small>
+        </div>
+
+        <div class="desktop-nav-links">
+            <a href="#education" id="nav-dl-edu">Education Background</a>
+            <a href="#research" id="nav-dl-res">Research Projects</a>
+            <a href="#activity" id="nav-dl-act">Activity Experience</a>
+            <a href="#interests" id="nav-dl-int">Research Interests</a>
+            <a href="#skills" id="nav-dl-skill">Core Skills</a>
+        </div>
+
+        <div class="nav-tools">
+            <div class="lang-switch-container">
+                <span class="lang-option-btn" onclick="changeLang('zh-tw')">繁</span>
+                <span class="lang-divider">|</span>
+                <span class="lang-option-btn" onclick="changeLang('zh-cn')">简</span>
+            </div>
+
+            <span class="menu-btn" onclick="toggleOverlay()">☰</span>
+        </div>
+    </nav>
+
+    <section class="hero" id="top">
+        <div class="hero-slider-box">
+            <div id="hero-slider">
+                <div class="slide"><img src="images/hero_1.jpg" alt="Hero 1"></div>
+                <div class="slide"><img src="images/hero_2.jpg" alt="Hero 2"></div>
+                <div class="slide"><img src="images/hero_3.jpg" alt="Hero 3"></div>
+                <div class="slide"><img src="images/hero_4.jpg" alt="Hero 4"></div>
+            </div>
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content-layer">
+            <h1 id="txt-hero-name">YILE DAI</h1>
+            <p class="hero-info">
+                <span id="txt-hero-role">Undergraduate at HKUST</span> |
+                <span id="txt-hero-loc">Hong Kong</span>
+            </p>
+        </div>
+        <a href="#education" class="scroll-down">▼</a>
+    </section>
+
+    <div class="nav-overlay" id="navOverlay">
+        <span class="overlay-close" onclick="toggleOverlay()">×</span>
+        <div class="overlay-links">
+            <a href="#education" onclick="toggleOverlay()" id="ol-edu">Education Background</a>
+            <a href="#research" onclick="toggleOverlay()" id="ol-res">Research Projects</a>
+            <a href="#activity" onclick="toggleOverlay()" id="ol-act">Activity Experience</a>
+            <a href="#interests" onclick="toggleOverlay()" id="ol-int">Research Interests</a>
+            <a href="#skills" onclick="toggleOverlay()" id="ol-skill">Core Skills</a>
+        </div>
+    </div>
+
+    <section class="cards-section fade-up" id="education">
+        <div class="section-title-bar">
+            <h2 id="cards-title-1">Education & Research</h2>
+        </div>
+        <div class="cards-grid">
+            <div class="card-item" onclick="openModal('edu')">
+                <div class="card-image">
+                    <img src="images/edu1.jpg" alt="Education">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-edu-title">Education Background</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('res1')">
+                <div class="card-image">
+                    <img src="images/research1.jpg" alt="Wetland Research">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-res1-title">Wetland Park Research</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('res2')">
+                <div class="card-image">
+                    <img src="images/research2_1.jpg" alt="Sustainable Development">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-res2-title">Sustainable Development Academy</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('res3')">
+                <div class="card-image">
+                    <img src="images/research3_1.jpg" alt="Smart Construction">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-res3-title">HCIC Smart Construction Lab</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('res4')">
+                <div class="card-image">
+                    <img src="images/research4_1.jpg" alt="AI Green Finance">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-res4-title">AI & Green Finance</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cards-section fade-up" id="activity">
+        <div class="section-title-bar">
+            <h2 id="cards-title-2">Activities & Skills</h2>
+        </div>
+        <div class="cards-grid">
+            <div class="card-item" onclick="openModal('act1')">
+                <div class="card-image">
+                    <img src="images/activity1_1.jpg" alt="MIT AI">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-act1-title">MIT Sloan AI Course</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('act2')">
+                <div class="card-image">
+                    <img src="images/activity2_1.jpg" alt="Tsinghua">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-act2-title">Tsinghua PBCSF</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('act3')">
+                <div class="card-image">
+                    <img src="images/activity3_1.jpg" alt="Student Union">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-act3-title">Alumni Association</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('int')">
+                <div class="card-image">
+                    <img src="images/interest_1.jpg" alt="Research Interests">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-int-title">Research Interests</h3>
+                </div>
+            </div>
+            <div class="card-item" onclick="openModal('skill')">
+                <div class="card-image">
+                    <img src="images/skills_1.jpg" alt="Skills">
+                </div>
+                <div class="card-title">
+                    <h3 id="card-skill-title">Core Skills</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-visual">
+                <div class="slider-container" id="modal-slider"></div>
+                <div class="modal-dots" id="modal-dots"></div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-tag" id="modal-tag"></div>
+                <h2 class="modal-headline" id="modal-headline"></h2>
+                <p class="modal-sub" id="modal-sub"></p>
+                <ul class="modal-list" id="modal-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <h2 id="txt-footer-thanks">Thank you for watching</h2>
+            <div class="footer-divider"></div>
+            <p class="footer-contact" id="txt-footer-contact">
+                <a href="mailto:ydaiaz@connect.ust.hk">ydaiaz@connect.ust.hk</a><br>
+                +852 6216 7269
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // 导航栏滚动变色
+        window.addEventListener('scroll', function() {
+            const nav = document.getElementById('main-nav');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        let currentLang = 'en';
+
+        // 数据：包含英文、简体中文(zh-cn)、繁体中文(zh-tw，实际内容为港式繁体)
+        const cardDataByLang = {
+            'en': {
+                'edu': {
+                    images: ['images/edu1.jpg', 'images/edu2.jpg', 'images/edu3.jpg'],
+                    tag: 'HKUST | School of Engineering',
+                    headline: 'BSc in Sustainable Energy Engineering',
+                    sub: 'Sep 2025 - Present',
+                    list: ['Major: Sustainable Energy (Minor Big Data)', 'Courses: Carbon Neutrality, Green Building, Climate Science', 'Research: Sustainable Infrastructure, AI Data Analysis', 'Honors: President\'s Commendation & Prof. Nancy Ip Recognition']
+                },
+                'res1': {
+                    images: ['images/research1.jpg'],
+                    tag: 'Research Project (I)',
+                    headline: 'Hong Kong Wetland Park Research',
+                    sub: 'Partner: Agriculture, Fisheries and Conservation Department',
+                    list: ['Mangrove Crab Behavior Research Proposal', 'Carbon Sink Function Analysis', 'Nature-based Solutions (NbS) Pathway Exploration', 'Biodiversity Conservation Strategies']
+                },
+                'res2': {
+                    images: ['images/research2_1.jpg', 'images/research2_2.jpg', 'images/research2_3.jpg', 'images/research2_4.jpg'],
+                    tag: 'Research Project (II)',
+                    headline: 'World Academy of Sciences for Sustainable Development',
+                    sub: 'Theme: Climate Change Impacts on Biodiversity & Nature-positive Finance | Oct 2025',
+                    list: ['Climate change and biodiversity loss are dual crises facing humanity', 'COP15 Kunming-Montreal Global Biodiversity Framework and COP28 climate agreements emphasize coordinated governance', 'Systematically analyzed the impact mechanisms of climate change on global biodiversity (species migration, ecological tipping points)', 'Studied synergistic pathways between biodiversity conservation and carbon neutrality goals', 'Explored practical applications of Nature-positive finance frameworks and TNFD standards', 'Explored emerging financial instruments such as Biodiversity Credits']
+                },
+                'res3': {
+                    images: ['images/research3_1.jpg', 'images/research3_2.jpg'],
+                    tag: 'Research Project (III)',
+                    headline: 'HKUST HCIC Smart Construction Lab (Prof. Yu Yantao)',
+                    sub: 'Research Direction: AI-driven Smart Construction & Green Building Technology | Sep 2025',
+                    list: ['Participated in AI-driven green building and sustainable infrastructure research, exploring cutting-edge technology applications', 'Explored applications of machine learning in building energy consumption prediction and carbon emission optimization, improving energy efficiency management', 'Assisted in research on Building Information Modeling (BIM) and digital twin technology applications in green building lifecycle carbon management', 'Participated in daily laboratory research management, mastering standard processes and methodologies of academic research']
+                },
+                'res4': {
+                    images: ['images/research4_1.jpg', 'images/research4_2.jpg'],
+                    tag: 'Independent Project',
+                    headline: 'AI Empowering Green Finance',
+                    sub: 'Dec 2025',
+                    list: ['In-depth Literature Review', 'AI vs Greenwashing Analysis', 'ESG Rating Automation Research', '3000-word Comprehensive Report']
+                },
+                'act1': {
+                    images: ['images/activity1_1.jpg', 'images/activity1_2.jpg', 'images/activity1_3.jpg', 'images/activity1_4.jpg', 'images/activity1_5.jpg'],
+                    tag: 'MIT Sloan AI Course',
+                    headline: 'AI: Implications for Business Strategy',
+                    sub: 'Executive Course | Oct 2024 - Dec 2024',
+                    list: [
+                        'Systematic study of Machine Learning (ML), NLP, and Generative AI applications',
+                        'Explored AI potential in Green Finance',
+                        'Analyzed AI use cases in ESG rating automation and climate risk modeling',
+                        'Authored report: "AI Empowering Green Finance" based on coursework'
+                    ]
+                },
+                'act2': {
+                    images: ['images/activity2_1.jpg', 'images/activity2_2.jpg', 'images/activity2_3.jpg', 'images/activity2_4.jpg', 'images/activity2_5.jpg'],
+                    tag: 'Tsinghua PBCSF',
+                    headline: 'Science Entrepreneurship Program',
+                    sub: 'Frontier Tech & Policy Simulation | Nov 2023 - Dec 2023',
+                    list: [
+                        'Prof. Gang Chen: Nanomaterials & Energy Tech applications',
+                        'EN-ROADS Climate Policy Simulation: Carbon pricing & energy transition',
+                        'Prof. Siqi Zheng: Sustainable Real Estate, Passive House & embodied carbon',
+                        'ESG applications in real estate investment'
+                    ]
+                },
+                'act3': {
+                    images: ['images/activity3_1.jpg', 'images/activity3_2.jpg', 'images/activity3_3.jpg', 'images/activity3_4.jpg'],
+                    tag: 'Leadership',
+                    headline: 'HKUST Alumni Association',
+                    sub: 'Executive Minister, External Liaison Department | Sep 2025 - Present',
+                    list: [
+                        'Organized joint events with Tsinghua PBCSF & HKUST DBA',
+                        'Facilitated Green Finance & Climate Tech industry sharing sessions',
+                        'Coordinated student visits to leading enterprises',
+                        'Developed skills in cross-institutional communication & event planning'
+                    ]
+                },
+                'int': {
+                    images: ['images/interest_1.jpg'],
+                    tag: 'Research Interests',
+                    headline: 'Focus on Green Finance & AI',
+                    sub: 'Innovation | AI & Climate | Carbon Neutrality | Natural Capital | Infrastructure',
+                    list: [
+                        'Green Finance Innovation: ESG strategies, Green Bonds, Transition Finance',
+                        'AI & Climate Finance: ML in risk assessment, Carbon market prediction',
+                        'Carbon Neutrality Pathways: "Three Realizations" theory, Carbon Tax simulation',
+                        'Natural Capital: NbS, Blue Carbon, Biodiversity Credits',
+                        'Sustainable Infrastructure: Green building financing, PCAF standards'
+                    ]
+                },
+                'skill': {
+                    images: ['images/skills_1.jpg', 'images/skills_2.jpg', 'images/skills_3.jpg', 'images/skills_4.jpg', 'images/skills_5.jpg', 'images/skills_6.jpg'],
+                    tag: 'Core Skills',
+                    headline: 'Interdisciplinary Skill Set',
+                    sub: 'Research | Data Analysis | Domain Knowledge | Communication',
+                    list: [
+                        'Research: Academic search, Critical analysis, Report writing',
+                        'Data Analysis: AI tools for unstructured data, EN-ROADS simulation',
+                        'Domain Knowledge: Environmental Eng + AI + Finance, ESG ratings, TCFD/ISSB, GHG Protocol',
+                        'Communication: Cross-sector coordination, Project management',
+                        'Languages: Mandarin (Native), English (Fluent), Cantonese (Basic)'
+                    ]
+                }
+            },
+            'zh-cn': {
+                'edu': {
+                    images: ['images/edu1.jpg', 'images/edu2.jpg', 'images/edu3.jpg'],
+                    tag: '香港科技大学 (HKUST) | 工学院环境工程学系',
+                    headline: '教育背景',
+                    sub: '环境工程 + AI + 金融的复合型人才培养 | 本科在读 | 2025年9月至今',
+                    list: [
+                        '【核心课程】可持续发展目标与碳中和 (SDGs & Carbon Neutrality)',
+                        '【核心课程】绿色建筑基础 (Green Building Fundamentals)',
+                        '【核心课程】环境影响评估与管理 (EIA & Environmental Management)',
+                        '【核心课程】气候变化 (Climate change science)',
+                        '【研究方向】可持续与低碳基础设施',
+                        '【研究方向】绿色建筑与智能建造技术',
+                        '【研究方向】AI驱动的环境数据分析与气候风险建模',
+                        '【荣誉与表彰】获校长及叶玉如院士接见与表彰'
+                    ]
+                },
+                'res1': {
+                    images: ['images/research1.jpg'],
+                    tag: '研究项目（一）',
+                    headline: '香港湿地公园红树林生态系统研究：探索蓝碳金融新路径',
+                    sub: '合作单位：香港特别行政区渔农自然护理署 (AFCD) | 2025年11月至2025年12月',
+                    list: [
+                        '【项目背景】红树林湿地是全球重要的蓝碳生态系统',
+                        '【项目背景】碳汇能力是热带雨林的3-5倍，对实现碳中和目标具有重要战略意义',
+                        '【研究贡献】与渔农自然护理署自然护理主任吴潘东博士合作，开展《香港湿地公园红树林螃蟹行为研究计划书》',
+                        '【研究贡献】深入研究红树林湿地生态系统的碳汇功能与生物多样性保护价值',
+                        '【研究贡献】系统梳理基于自然的气候解决方案 (NbS) 在蓝碳金融中的应用前景',
+                        '【研究贡献】探索红树林碳汇的量化方法与碳信用开发路径'
+                    ]
+                },
+                'res2': {
+                    images: ['images/research2_1.jpg', 'images/research2_2.jpg', 'images/research2_3.jpg', 'images/research2_4.jpg'],
+                    tag: '研究项目（二）',
+                    headline: '世界可持续发展科学院：气候变化与生物多样性前沿研究',
+                    sub: '世界可持续发展科学院 | Theme: Climate Change Impacts on Biodiversity & Nature-positive Finance | 2025年10月',
+                    list: [
+                        '【项目背景】气候变化与生物多样性丧失是人类面临的双重危机',
+                        '【项目背景】COP15《昆明-蒙特利尔全球生物多样性框架》与COP28气候协议均强调协同治理',
+                        '【研究贡献】系统梳理气候变化对全球生物多样性的影响机制（物种迁移、生态临界点）',
+                        '【研究贡献】研究生物多样性保护与碳中和目标的协同路径',
+                        '【研究贡献】探索自然正向 (Nature-positive) 金融框架与TNFD (自然相关财务披露) 标准的实践应用',
+                        '【研究贡献】探索生物多样性信用 (Biodiversity Credits) 等新兴金融工具'
+                    ]
+                },
+                'res3': {
+                    images: ['images/research3_1.jpg', 'images/research3_2.jpg'],
+                    tag: '研究项目（三）',
+                    headline: '香港科技大学于言滔智能建造实验室：AI驱动绿色建筑研究',
+                    sub: '于言滔智能建造实验室 (Smart Construction Lab) | 研究方向：AI-driven Smart Construction & Green Building Technology | 2025年9月',
+                    list: [
+                        '【研究贡献】参与AI驱动的绿色建筑与可持续基础设施研究，探索前沿技术应用',
+                        '【研究贡献】探索机器学习技术在建筑能耗预测、碳排放优化中的应用，提升能效管理水平',
+                        '【研究贡献】协助开展建筑信息模型 (BIM) 与数字孪生技术在绿色建筑全生命周期碳管理中的应用研究',
+                        '【研究贡献】参与实验室日常科研管理，掌握学术研究的规范流程与方法论'
+                    ]
+                },
+                'res4': {
+                    images: ['images/research4_1.jpg', 'images/research4_2.jpg'],
+                    tag: '独立研究项目',
+                    headline: 'AI赋能绿色金融',
+                    sub: '机遇、挑战与前瞻 (2025.12 - 2026.01)',
+                    list: [
+                        '【研究背景】人工智能技术正在重塑绿色金融生态，提升效率与精准度',
+                        '【研究背景】AI为解决绿色金融领域的信息不对称（如漂绿行为）提供了创新路径',
+                        '【研究成果】广泛搜集并深度研读超过50份中英文学术文献、行业报告及政策文件',
+                        '【研究成果】涵盖北大光华、中国气象局、MSCI、Sustainalytics等权威机构成果',
+                        '【研究成果】独立完成三千余字专题研究报告《AI赋能绿色金融：机遇、挑战与前瞻》'
+                    ]
+                },
+                'act1': {
+                    images: ['images/activity1_1.jpg', 'images/activity1_2.jpg', 'images/activity1_3.jpg', 'images/activity1_4.jpg', 'images/activity1_5.jpg'],
+                    tag: 'MIT斯隆管理学院学习经历（一）',
+                    headline: '高管课程：AI与商业战略',
+                    sub: 'Artificial Intelligence: Implications for Business Strategy | 2024年10月 - 2024年12月',
+                    list: [
+                        '【学习成果】系统学习 机器学习 (ML)、自然语言处理 (NLP)、生成式AI 等前沿技术及其商业应用',
+                        '【学习成果】深入探索AI技术在 绿色金融领域 的应用潜力',
+                        '【学习成果】研究AI在 ESG评级自动化、气候风险建模、绿色债券定价 等场景的实践案例',
+                        '【学习成果】基于课程学习与文献调研，独立撰写 《AI赋能绿色金融》 专题报告，获得课程优秀评价'
+                    ]
+                },
+                'act2': {
+                    images: ['images/activity2_1.jpg', 'images/activity2_2.jpg', 'images/activity2_3.jpg', 'images/activity2_4.jpg', 'images/activity2_5.jpg'],
+                    tag: 'MIT斯隆管理学院学习经历（二）',
+                    headline: '清华五道口科学企业家项目：前沿科技与政策模拟',
+                    sub: 'Science Entrepreneurship Program | 2023年11月 - 2023年12月',
+                    list: [
+                        '【陈刚教授课程（美国工程院院士）】纳米材料与能源技术：深入理解纳米材料在清洁能源转换、海水淡化、热管理等领域的前沿应用与产业化路径',
+                        '【EN-ROADS 气候政策模拟工具】掌握碳定价机制、能源转型路径、土地利用变化等政策情景分析方法',
+                        '【EN-ROADS 气候政策模拟工具】利用MIT与Climate Interactive联合开发的工具进行系统动力学模拟',
+                        '【郑思齐教授课程（MIT房地产中心）】可持续房地产：系统了解被动房 (Passive House) 设计标准与LEED/WELL认证体系',
+                        '【郑思齐教授课程（MIT房地产中心）】掌握建筑隐含碳 (Embodied Carbon) 核算方法及ESG在房地产投资中的应用'
+                    ]
+                },
+                'act3': {
+                    images: ['images/activity3_1.jpg', 'images/activity3_2.jpg', 'images/activity3_3.jpg', 'images/activity3_4.jpg'],
+                    tag: '校友会工作与社会活动',
+                    headline: '香港科技大学校友会对外联络部执行部长',
+                    sub: '搭建学术交流桥梁，统筹高端产业对接 | 2025年9月至今 | 负责校友会对外联络与战略合作工作',
+                    list: [
+                        '【重点活动组织】清华大学五道口金融学院与香港科技大学DBA项目联合活动',
+                        '期间非常有幸认识了三十多位五道口校友，让我对五道口感到向往。',
+                        '【重点活动组织】绿色金融、气候科技主题行业分享会与企业参访',
+                        '协调校内外资源，组织学生参访领先的绿色金融机构与气候科技企业，搭建学生与业界、学界的沟通桥梁。',
+                        '【能力培养】跨机构沟通协调 | 活动策划执行 | 团队领导力'
+                    ]
+                },
+                'int': {
+                    images: ['images/interest_1.jpg'],
+                    tag: '研究兴趣',
+                    headline: '五大研究兴趣方向：聚焦绿色金融前沿议题',
+                    sub: '绿色金融创新 | AI与气候金融 | 碳中和路径 | 自然资本金融 | 可持续基础设施',
+                    list: [
+                        '【01 绿色金融创新】ESG投资策略与评级体系优化 | 绿色债券定价机制研究 | 转型金融 (Transition Finance) 工具设计',
+                        '【02 AI与气候金融】机器学习在气候风险评估中的应用 | 碳市场价格预测模型 | 多源异构ESG数据分析',
+                        '【03 碳中和路径】基于鞠建东教授 "碳中和三实现" 理论 | 绿色转型金融的实现路径研究 | "累进碳税" 政策工具模拟',
+                        '【04 自然资本金融】基于自然的气候解决方案 (NbS) | 蓝碳金融与生态产品价值实现 | 生物多样性信用 (Biodiversity Credits)',
+                        '【05 可持续基础设施】绿色建筑融资模式创新 | 基础设施碳排放核算与披露 (PCAF标准)'
+                    ]
+                },
+                'skill': {
+                    images: ['images/skills_1.jpg', 'images/skills_2.jpg', 'images/skills_3.jpg', 'images/skills_4.jpg', 'images/skills_5.jpg', 'images/skills_6.jpg'],
+                    tag: '核心技能',
+                    headline: '复合型技能体系：研究能力 + 数据分析 + 专业知识 + 沟通协调',
+                    sub: '研究能力 | 数据分析 | 专业知识 | 沟通协调 | 语言能力',
+                    list: [
+                        '【研究能力】扎实的中英文学术文献检索、整理与批判性分析能力',
+                        '【研究能力】优秀的中文学术写作能力和良好的英文文献阅读能力',
+                        '【研究能力】能够独立撰写高质量的研究报告与政策建议',
+                        '【数据分析】熟练运用AI工具进行非结构化数据处理与文本分析',
+                        '【数据分析】掌握EN-ROADS等气候政策模拟工具',
+                        '【数据分析】了解ESG数据分析与可视化方法',
+                        '【专业知识】"环境工程+AI技术+金融知识" 复合型知识结构',
+                        '【专业知识】熟悉ESG评级体系、气候风险披露框架 (TCFD/ISSB)',
+                        '【专业知识】掌握碳核算标准 (GHG Protocol)',
+                        '【沟通协调】政产学研多方沟通协调经验',
+                        '【沟通协调】能够有效推动跨机构、跨学科合作项目',
+                        '【沟通协调】具备优秀的项目管理与执行能力',
+                        '【语言能力】普通话 (母语) | 英语 (流利) | 粤语 (日常交流)'
+                    ]
+                }
+            },
+            'zh-tw': {
+                'edu': {
+                    images: ['images/edu1.jpg', 'images/edu2.jpg', 'images/edu3.jpg'],
+                    tag: '香港科技大學 (HKUST) | 工學院環境工程學系',
+                    headline: '教育背景',
+                    sub: '環境工程 + AI + 金融的複合型人才培養 | 本科在讀 | 2025年9月至今',
+                    list: [
+                        '【核心課程】可持續發展目標與碳中和 (SDGs & Carbon Neutrality)',
+                        '【核心課程】綠色建築基礎 (Green Building Fundamentals)',
+                        '【核心課程】環境影響評估與管理 (EIA & Environmental Management)',
+                        '【核心課程】氣候變化 (Climate change science)',
+                        '【研究方向】可持續與低碳基礎設施',
+                        '【研究方向】綠色建築與智能建造技術',
+                        '【研究方向】AI驅動的環境數據分析與氣候風險建模',
+                        '【榮譽與表彰】獲校長及葉玉如院士接見與表彰'
+                    ]
+                },
+                'res1': {
+                    images: ['images/research1.jpg'],
+                    tag: '研究項目（一）',
+                    headline: '香港濕地公園紅樹林生態系統研究：探索藍碳金融新路徑',
+                    sub: '合作單位：香港特別行政區漁農自然護理署 (AFCD) | 2025年11月至2025年12月',
+                    list: [
+                        '【項目背景】紅樹林濕地係全球重要嘅藍碳生態系統',
+                        '【項目背景】碳匯能力係熱帶雨林嘅3-5倍，對實現碳中和目標具重要戰略意義',
+                        '【研究貢獻】同漁農自然護理署自然護理主任吳潘東博士合作，開展《香港濕地公園紅樹林螃蟹行為研究計劃書》',
+                        '【研究貢獻】深入研究紅樹林濕地生態系統嘅碳匯功能同生物多樣性保護價值',
+                        '【研究貢獻】系統梳理基於自然嘅氣候解決方案 (NbS) 喺藍碳金融中嘅應用前景',
+                        '【研究貢獻】探索紅樹林碳匯嘅量化方法與碳信用開發路徑'
+                    ]
+                },
+                'res2': {
+                    images: ['images/research2_1.jpg', 'images/research2_2.jpg', 'images/research2_3.jpg', 'images/research2_4.jpg'],
+                    tag: '研究項目（二）',
+                    headline: '世界可持續發展科學院：氣候變化與生物多樣性前沿研究',
+                    sub: '世界可持續發展科學院 | Theme: Climate Change Impacts on Biodiversity & Nature-positive Finance | 2025年10月',
+                    list: [
+                        '【項目背景】氣候變化與生物多樣性喪失係人類面臨嘅雙重危機',
+                        '【項目背景】COP15《昆明-蒙特利爾全球生物多樣性框架》與COP28氣候協議均強調協同治理',
+                        '【研究貢獻】系統梳理氣候變化對全球生物多樣性嘅影響機制（物種遷移、生態臨界點）',
+                        '【研究貢獻】研究生物多樣性保護同碳中和目標嘅協同路徑',
+                        '【研究貢獻】探索自然正向 (Nature-positive) 金融框架與TNFD (自然相關財務披露) 標準嘅實踐應用',
+                        '【研究貢獻】探索生物多樣性信用 (Biodiversity Credits) 等新興金融工具'
+                    ]
+                },
+                'res3': {
+                    images: ['images/research3_1.jpg', 'images/research3_2.jpg'],
+                    tag: '研究項目（三）',
+                    headline: '香港科技大學于言滔智能建造實驗室：AI驅動綠色建築研究',
+                    sub: '于言滔智能建造實驗室 (Smart Construction Lab) | 研究方向：AI-driven Smart Construction & Green Building Technology | 2025年9月',
+                    list: [
+                        '【研究貢獻】參與AI驅動嘅綠色建築與可持續基礎設施研究，探索前沿技術應用',
+                        '【研究貢獻】探索機械學習技術喺建築能耗預測、碳排放優化中嘅應用，提升能效管理水平',
+                        '【研究貢獻】協助開展建築信息模型 (BIM) 與數字孿生技術喺綠色建築全生命週期碳管理中嘅應用研究',
+                        '【研究貢獻】參與實驗室日常科研管理，掌握學術研究嘅規範流程與方法論'
+                    ]
+                },
+                'res4': {
+                    images: ['images/research4_1.jpg', 'images/research4_2.jpg'],
+                    tag: '獨立研究項目',
+                    headline: 'AI賦能綠色金融',
+                    sub: '機遇、挑戰與前瞻 (2025.12 - 2026.01)',
+                    list: [
+                        '【研究背景】人工智能技術正重塑緊綠色金融生態，提升效率與精準度',
+                        '【研究背景】AI為解決綠色金融領域嘅資訊不對稱（如漂綠行為）提供咗創新路徑',
+                        '【研究成果】廣泛蒐集並深度研讀逾50份中英文學術文獻、行業報告及政策文件',
+                        '【研究成果】涵蓋北大光華、中國氣象局、MSCI、Sustainalytics等權威機構成果',
+                        '【研究成果】獨立完成三千餘字專題研究報告《AI賦能綠色金融：機遇、挑戰與前瞻》'
+                    ]
+                },
+                'act1': {
+                    images: ['images/activity1_1.jpg', 'images/activity1_2.jpg', 'images/activity1_3.jpg', 'images/activity1_4.jpg', 'images/activity1_5.jpg'],
+                    tag: 'MIT斯隆管理學院學習經歷（一）',
+                    headline: '高管課程：AI與商業戰略',
+                    sub: 'Artificial Intelligence: Implications for Business Strategy | 2024年10月 - 2024年12月',
+                    list: [
+                        '【學習成果】系統學習機械學習 (ML)、自然語言處理 (NLP)、生成式AI 等前沿技術及其商業應用',
+                        '【學習成果】深入探索AI技術喺綠色金融領域嘅應用潛力',
+                        '【學習成果】研究AI喺ESG評級自動化、氣候風險建模、綠色債券定價等場景嘅實踐案例',
+                        '【學習成果】基於課程學習與文獻調研，獨立撰寫《AI賦能綠色金融》專題報告，獲得課程優秀評價'
+                    ]
+                },
+                'act2': {
+                    images: ['images/activity2_1.jpg', 'images/activity2_2.jpg', 'images/activity2_3.jpg', 'images/activity2_4.jpg', 'images/activity2_5.jpg'],
+                    tag: 'MIT斯隆管理學院學習經歷（二）',
+                    headline: '清華五道口科學企業家項目：前沿科技與政策模擬',
+                    sub: 'Science Entrepreneurship Program | 2023年11月 - 2023年12月',
+                    list: [
+                        '【陳剛教授課程（美國工程院院士）】納米材料與能源技術：深入理解納米材料喺清潔能源轉換、海水淡化、熱管理等領域嘅前沿應用與產業化路徑',
+                        '【EN-ROADS 氣候政策模擬工具】掌握碳定價機制、能源轉型路徑、土地利用變化等政策情景分析方法',
+                        '【EN-ROADS 氣候政策模擬工具】利用MIT與Climate Interactive聯合開發嘅工具進行系統動力學模擬',
+                        '【鄭思齊教授課程（MIT房地產中心）】可持續房地產：系統了解被動房 (Passive House) 設計標準與LEED/WELL認證體系',
+                        '【鄭思齊教授課程（MIT房地產中心）】掌握建築隱含碳 (Embodied Carbon) 核算方法及ESG喺房地產投資中嘅應用'
+                    ]
+                },
+                'act3': {
+                    images: ['images/activity3_1.jpg', 'images/activity3_2.jpg', 'images/activity3_3.jpg', 'images/activity3_4.jpg'],
+                    tag: '校友會工作與社會活動',
+                    headline: '香港科技大學校友會對外聯絡部執行部長',
+                    sub: '搭建學術交流橋樑，統籌高端產業對接 | 2025年9月至今 | 負責校友會對外聯絡與戰略合作工作',
+                    list: [
+                        '【重點活動組織】清華大學五道口金融學院與香港科技大學DBA項目聯合活動',
+                        '期間深感榮幸能結識三十多位五道口校友，令我對五道口深感嚮往。',
+                        '【重點活動組織】綠色金融、氣候科技主題行業分享會與企業參訪',
+                        '協調校內外資源，組織學生參訪領先嘅綠色金融機構與氣候科技企業，搭建學生與業界、學界嘅溝通橋樑。',
+                        '【能力培養】跨機構溝通協調 | 活動策劃執行 | 團隊領導力'
+                    ]
+                },
+                'int': {
+                    images: ['images/interest_1.jpg'],
+                    tag: '研究興趣',
+                    headline: '五大研究興趣方向：聚焦綠色金融前沿議題',
+                    sub: '綠色金融創新 | AI與氣候金融 | 碳中和路徑 | 自然資本金融 | 可持續基礎設施',
+                    list: [
+                        '【01 綠色金融創新】ESG投資策略與評級體系優化 | 綠色債券定價機制研究 | 轉型金融 (Transition Finance) 工具設計',
+                        '【02 AI與氣候金融】機械學習喺氣候風險評估中嘅應用 | 碳市場價格預測模型 | 多源異構ESG數據分析',
+                        '【03 碳中和路徑】基於鞠建東教授 "碳中和三實現" 理論 | 綠色轉型金融嘅實現路徑研究 | "累進碳稅" 政策工具模擬',
+                        '【04 自然資本金融】基於自然嘅氣候解決方案 (NbS) | 藍碳金融與生態產品價值實現 | 生物多樣性信用 (Biodiversity Credits)',
+                        '【05 可持續基礎設施】綠色建築融資模式創新 | 基礎設施碳排放核算與披露 (PCAF標準)'
+                    ]
+                },
+                'skill': {
+                    images: ['images/skills_1.jpg', 'images/skills_2.jpg', 'images/skills_3.jpg', 'images/skills_4.jpg', 'images/skills_5.jpg', 'images/skills_6.jpg'],
+                    tag: '核心技能',
+                    headline: '複合型技能體系：研究能力 + 數據分析 + 專業知識 + 溝通協調',
+                    sub: '研究能力 | 數據分析 | 專業知識 | 溝通協調 | 語言能力',
+                    list: [
+                        '【研究能力】扎實嘅中英文學術文獻檢索、整理與批判性分析能力',
+                        '【研究能力】優秀嘅中文學術寫作能力同良好嘅英文文獻閱讀能力',
+                        '【研究能力】能夠獨立撰寫高質素嘅研究報告與政策建議',
+                        '【數據分析】熟練運用AI工具進行非結構化數據處理與文本分析',
+                        '【數據分析】掌握EN-ROADS等氣候政策模擬工具',
+                        '【數據分析】了解ESG數據分析與可視化方法',
+                        '【專業知識】"環境工程+AI技術+金融知識" 複合型知識結構',
+                        '【專業知識】熟悉ESG評級體系、氣候風險披露框架 (TCFD/ISSB)',
+                        '【專業知識】掌握碳核算標準 (GHG Protocol)',
+                        '【溝通協調】政產學研多方溝通協調經驗',
+                        '【溝通協調】能夠有效推動跨機構、跨學科合作項目',
+                        '【溝通協調】具備優秀嘅項目管理與執行能力',
+                        '【語言能力】普通話 (母語) | 英語 (流利) | 粵語 (日常交流)'
+                    ]
+                }
+            }
+        };
+
+        // 模态框逻辑
+        let currentModalSlider = null;
+        let currentModalIndex = 0;
+
+        function openModal(key) {
+            // 安全性检查：确保当前语言和key都存在
+            if (!cardDataByLang[currentLang] || !cardDataByLang[currentLang][key]) {
+                console.error(`Missing data for lang: ${currentLang}, key: ${key}`);
+                return;
+            }
+
+            const data = cardDataByLang[currentLang][key];
+
+            const sliderContainer = document.getElementById('modal-slider');
+            const dotsContainer = document.getElementById('modal-dots');
+
+            // 渲染图片
+            sliderContainer.innerHTML = data.images.map(img =>
+                `<div class="modal-slide"><img src="${img}" alt=""></div>`
+            ).join('');
+
+            // 渲染圆点
+            dotsContainer.innerHTML = '';
+            if (data.images.length > 1) {
+                data.images.forEach((_, i) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'modal-dot' + (i === 0 ? ' active' : '');
+                    dot.onclick = () => goToModalSlide(i);
+                    dotsContainer.appendChild(dot);
+                });
+            }
+
+            currentModalSlider = sliderContainer;
+            currentModalIndex = 0;
+
+            sliderContainer.onscroll = () => {
+                const slides = sliderContainer.querySelectorAll('.modal-slide');
+                if(slides.length > 0) {
+                    const newIndex = Math.round(sliderContainer.scrollLeft / slides[0].offsetWidth);
+                    if (newIndex !== currentModalIndex) {
+                        currentModalIndex = newIndex;
+                        updateModalDots();
+                    }
+                }
+            };
+
+            document.getElementById('modal-tag').textContent = data.tag;
+            document.getElementById('modal-headline').textContent = data.headline;
+            document.getElementById('modal-sub').textContent = data.sub;
+            document.getElementById('modal-list').innerHTML = data.list.map(item => `<li>${item}</li>`).join('');
+
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function goToModalSlide(index) {
+            const slides = currentModalSlider.querySelectorAll('.modal-slide');
+            currentModalSlider.scrollTo({
+                left: slides[index].offsetLeft,
+                behavior: 'smooth'
+            });
+            currentModalIndex = index;
+            updateModalDots();
+        }
+
+        function updateModalDots() {
+            const dots = document.querySelectorAll('#modal-dots .modal-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentModalIndex);
+            });
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function toggleOverlay() {
+            document.getElementById('navOverlay').classList.toggle('active');
+        }
+
+        // 滚动淡入动画
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+        // Hero 轮播
+        let heroIndex = 0;
+        const heroSlider = document.getElementById('hero-slider');
+        const heroSlides = document.querySelectorAll('#hero-slider .slide');
+        setInterval(() => {
+            if(heroSlides.length > 0) {
+                heroIndex = (heroIndex + 1) % heroSlides.length;
+                heroSlider.scrollTo({ left: heroSlides[heroIndex].offsetLeft, behavior: 'smooth' });
+            }
+        }, 4000);
+
+        // 语言切换数据 (zh-tw 对应 香港繁体)
+        const langData = {
+            'en': {
+                hero: { name: 'YILE DAI', role: 'Undergraduate at HKUST', loc: 'Hong Kong' },
+                nav: { main: 'YILE DAI', sub: 'Portfolio | HKUST' },
+                navLinks: { edu: 'Education Background', res: 'Research Projects', act: 'Activity Experience', int: 'Research Interests', skill: 'Core Skills' },
+                overlay: { edu: 'Education Background', res: 'Research Projects', act: 'Activity Experience', int: 'Research Interests', skill: 'Core Skills' },
+                cardsTitles: { t1: 'Education & Research', t2: 'Activities & Skills' },
+                cardTitles: { edu: 'Education Background', res1: 'Wetland Park Research', res2: 'Sustainable Development Academy', res3: 'HCIC Smart Construction Lab', res4: 'AI & Green Finance', act1: 'MIT Sloan AI Course', act2: 'Tsinghua PBCSF', act3: 'Alumni Association', int: 'Research Interests', skill: 'Core Skills' },
+                footer: { thanks: 'Thank you for watching' },
+            },
+            'zh-cn': {
+                hero: { name: '戴怡乐', role: '香港科技大学本科生', loc: '香港' },
+                nav: { main: '戴怡乐', sub: '个人作品集 | 香港科技大学' },
+                navLinks: { edu: '教育背景', res: '科研项目', act: '活动经历', int: '研究兴趣', skill: '核心技能' },
+                overlay: { edu: '教育背景', res: '科研项目', act: '活动经历', int: '研究兴趣', skill: '核心技能' },
+                cardsTitles: { t1: '教育与科研', t2: '活动与技能' },
+                cardTitles: { edu: '教育背景', res1: '湿地公园研究', res2: '可持续发展科学院', res3: 'HCIC智能建造实验室', res4: 'AI与绿色金融', act1: 'MIT斯隆AI课程', act2: '清华五道口', act3: '校友会', int: '研究兴趣', skill: '核心技能' },
+                footer: { thanks: '感谢观看' },
+            },
+            'zh-tw': {
+                hero: { name: '戴怡樂', role: '香港科技大學本科生', loc: '香港' },
+                nav: { main: '戴怡樂', sub: '個人作品集 | 香港科技大學' },
+                navLinks: { edu: '教育背景', res: '研究項目', act: '活動經歷', int: '研究興趣', skill: '核心技能' },
+                overlay: { edu: '教育背景', res: '研究項目', act: '活動經歷', int: '研究興趣', skill: '核心技能' },
+                cardsTitles: { t1: '教育與研究', t2: '活動與技能' },
+                cardTitles: { edu: '教育背景', res1: '濕地公園研究', res2: '可持續發展科學院', res3: 'HCIC智能建造實驗室', res4: 'AI與綠色金融', act1: 'MIT斯隆AI課程', act2: '清華五道口', act3: '校友會', int: '研究興趣', skill: '核心技能' },
+                footer: { thanks: '感謝觀看' },
+            }
+        };
+
+        function changeLang(lang) {
+            const data = langData[lang];
+            if (!data) return;
+            currentLang = lang;
+
+            // Update language switcher display
+            const langSwitchContainer = document.querySelector('.lang-switch-container');
+            if (lang === 'en') {
+                langSwitchContainer.innerHTML = '<span class="lang-option-btn" onclick="changeLang(\'zh-tw\')">繁</span><span class="lang-divider">|</span><span class="lang-option-btn" onclick="changeLang(\'zh-cn\')">简</span>';
+            } else if (lang === 'zh-cn') {
+                langSwitchContainer.innerHTML = '<span class="lang-option-btn" onclick="changeLang(\'en\')">Eng</span><span class="lang-divider">|</span><span class="lang-option-btn" onclick="changeLang(\'zh-tw\')">繁</span>';
+            } else if (lang === 'zh-tw') {
+                langSwitchContainer.innerHTML = '<span class="lang-option-btn" onclick="changeLang(\'en\')">Eng</span><span class="lang-divider">|</span><span class="lang-option-btn" onclick="changeLang(\'zh-cn\')">简</span>';
+            }
+
+            document.getElementById('txt-hero-name').textContent = data.hero.name;
+            document.getElementById('txt-hero-role').textContent = data.hero.role;
+            document.getElementById('txt-hero-loc').textContent = data.hero.loc;
+            document.getElementById('nav-brand-main').textContent = data.nav.main;
+            document.getElementById('nav-brand-sub').textContent = data.nav.sub;
+
+            // Update new navigation links
+            document.getElementById('nav-dl-edu').textContent = data.navLinks.edu;
+            document.getElementById('nav-dl-res').textContent = data.navLinks.res;
+            document.getElementById('nav-dl-act').textContent = data.navLinks.act;
+            document.getElementById('nav-dl-int').textContent = data.navLinks.int;
+            document.getElementById('nav-dl-skill').textContent = data.navLinks.skill;
+
+            document.getElementById('ol-edu').textContent = data.overlay.edu;
+            document.getElementById('ol-res').textContent = data.overlay.res;
+            document.getElementById('ol-act').textContent = data.overlay.act;
+            document.getElementById('ol-int').textContent = data.overlay.int;
+            document.getElementById('ol-skill').textContent = data.overlay.skill;
+            document.getElementById('cards-title-1').textContent = data.cardsTitles.t1;
+            document.getElementById('cards-title-2').textContent = data.cardsTitles.t2;
+
+            Object.keys(data.cardTitles).forEach(key => {
+                const el = document.getElementById(`card-${key}-title`);
+                if (el) el.textContent = data.cardTitles[key];
+            });
+
+            document.getElementById('txt-footer-thanks').textContent = data.footer.thanks;
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
